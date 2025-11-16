@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediction Result - Wildfire Burn Severity</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+  <div class="result-container">
+    <h1>🔥 Classification Results</h1>
+    
+    {% if error %}
+      <div class="error-message">
+        <strong>Error:</strong> {{ error }}
+      </div>
+    {% else %}
+      <div class="result-content">
+        <div class="result-image">
+          <h3>📷 Input Image</h3>
+          <img src="{{ url_for('uploaded_file', filename=filename) }}" alt="Uploaded image">
+        </div>
+        
+        <div class="result-info">
+          <h3>{{ label }}</h3>
+          <div class="severity-badge" style="display: block;">
+            <div class="confidence-bar">
+              <label>Confidence Score</label>
+              <div class="bar">
+                <div class="bar-fill" style="width: {{ confidence }}%"></div>
+              </div>
+              <div class="confidence-text">{{ confidence }}%</div>
+            </div>
+          </div>
+          
+          <h3 style="margin-top: 30px; margin-bottom: 15px;">📊 Class Probabilities</h3>
+          <table class="prob-table">
+            <tr>
+              <th>Burn Severity</th>
+              <th>Probability (%)</th>
+            </tr>
+            {% for cls, prob in prob_dict.items() %}
+            <tr>
+              <td>{{ cls.capitalize() }}</td>
+              <td><strong>{{ (prob * 100) | round(2) }}</strong>%</td>
+            </tr>
+            {% endfor %}
+          </table>
+        </div>
+      </div>
+      
+      <div class="info-box" style="margin-top: 30px;">
+        <strong>ℹ️ About Classification:</strong><br>
+        This CNN model analyzes satellite/aerial images to assess wildfire burn severity.
+        <br>• <strong>Low Severity:</strong> Minimal damage, vegetation mostly intact
+        <br>• <strong>Medium Severity:</strong> Moderate burn areas, partial vegetation loss
+        <br>• <strong>High Severity:</strong> Severe fire damage, significant area burned
+      </div>
+    {% endif %}
+    
+    <a href="{{ url_for('index') }}" class="back-link">← Analyze another image</a>
+  </div>
+</body>
+</html>

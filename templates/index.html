@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wildfire Burn Severity - Classification</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 Wildfire Damage Assessment</h1>
+            <p>CNN Deep Learning Image Classification | Low • Medium • High Burn Severity</p>
+        </div>
+
+        <div class="content">
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <h2>📤 Upload Image</h2>
+                <form id="uploadForm" method="POST" enctype="multipart/form-data">
+                    <div class="upload-box" id="uploadBox">
+                        <div class="upload-icon">📸</div>
+                        <p>Click to select or drag and drop</p>
+                        <small>Supported formats: JPG, PNG, GIF</small>
+                    </div>
+                    <input type="file" id="imageInput" name="image" accept="image/*" required>
+                    <img id="preview" class="image-preview" alt="Preview">
+                    <div class="button-group">
+                        <button type="submit" class="btn-classify" id="classifyBtn" disabled>Analyze Burn Severity</button>
+                        <button type="reset" class="btn-reset" id="resetBtn">Reset</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <h2>📊 Classification Results</h2>
+
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-state-icon">🎯</div>
+                    <p>Upload an image to get started</p>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing image with CNN...</p>
+                </div>
+
+                <div class="severity-badge" id="severityBadge">
+                    <div class="severity-label" id="severityLabel"></div>
+                    <div class="confidence-bar">
+                        <label>Confidence Score</label>
+                        <div class="bar">
+                            <div class="bar-fill" id="barFill" style="width: 0%"></div>
+                        </div>
+                        <div class="confidence-text" id="confidenceText">0%</div>
+                    </div>
+                </div>
+
+                <div class="detailed-results" id="detailedResults">
+                    <div class="score-item">
+                        <span class="score-label">🟢 Low Severity</span>
+                        <span class="score-value" id="scoreLow">0%</span>
+                    </div>
+                    <div class="score-item">
+                        <span class="score-label">🟡 Medium Severity</span>
+                        <span class="score-value" id="scoreMedium">0%</span>
+                    </div>
+                    <div class="score-item">
+                        <span class="score-label">🔴 High Severity</span>
+                        <span class="score-value" id="scoreHigh">0%</span>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>ℹ️ About Classification:</strong><br>
+                    This CNN model analyzes images to assess wildfire burn severity. Low severity indicates minimal damage, medium indicates moderate burn areas, and high indicates severe fire damage.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadBox = document.getElementById('uploadBox');
+        const uploadForm = document.getElementById('uploadForm');
+        const imageInput = document.getElementById('imageInput');
+        const preview = document.getElementById('preview');
+        const classifyBtn = document.getElementById('classifyBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const loading = document.getElementById('loading');
+        const emptyState = document.getElementById('emptyState');
+        const severityBadge = document.getElementById('severityBadge');
+        const detailedResults = document.getElementById('detailedResults');
+
+        let selectedFile = null;
+
+        // Upload box click
+        uploadBox.addEventListener('click', () => imageInput.click());
+
+        // Drag and drop
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.style.borderColor = '#ff6b6b';
+            uploadBox.style.background = '#fff5f5';
+        });
+
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.style.borderColor = '#667eea';
+            uploadBox.style.background = '#f8f9ff';
+        });
+
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.style.borderColor = '#667eea';
+            uploadBox.style.background = '#f8f9ff';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleImageSelect(files[0]);
+            }
+        });
+
+        // File input change
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleImageSelect(e.target.files[0]);
+            }
+        });
+
+        function handleImageSelect(file) {
+            selectedFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.classList.add('show');
+                classifyBtn.disabled = false;
+                emptyState.style.display = 'none';
+                severityBadge.classList.remove('show');
+                detailedResults.classList.remove('show');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Form submission
+        uploadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!selectedFile) return;
+            loading.classList.add('show');
+            uploadForm.submit();
+        });
+
+        // Reset button
+        resetBtn.addEventListener('click', () => {
+            selectedFile = null;
+            imageInput.value = '';
+            preview.src = '';
+            preview.classList.remove('show');
+            classifyBtn.disabled = true;
+            loading.classList.remove('show');
+            emptyState.style.display = 'block';
+            severityBadge.classList.remove('show');
+            detailedResults.classList.remove('show');
+        });
+    </script>
+</body>
+</html>
