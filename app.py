@@ -135,5 +135,37 @@ def uploaded_file(filename):
     return redirect(url_for("static", filename="uploads/" + filename), code=301)
 
 
+@app.route("/predict", methods=["POST"])
+def predict_route():
+    # Backwards-compatible endpoint — some clients post to /predict
+    if "image" not in request.files:
+        return redirect(url_for("index"))
+
+    file = request.files["image"]
+    if file.filename == "":
+        return redirect(url_for("index"))
+
+    filename = secure_filename(file.filename)
+    file_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+    file.save(file_path)
+
+    try:
+        label, confidence, probs = predict_burn_severity(file_path)
+    except Exception as e:
+        return render_template("result.html", filename=filename, error=str(e))
+
+    prob_dict = {CLASS_NAMES[i]: float(probs[i]) for i in range(len(CLASS_NAMES))}
+    display_label = label.capitalize() + " Burn Severity"
+
+    return render_template(
+        "result.html",
+        filename=filename,
+        label=display_label,
+        confidence=round(confidence * 100, 2),
+        prob_dict=prob_dict,
+        error=None,
+    )
+
+
 if __name__ == "__main__":
     app.run(debug=True)
